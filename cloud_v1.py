@@ -1,5 +1,4 @@
 # main_app.py
-# RUN THIS ON YOUR "USER-FACING" COMPUTER (THE ONE WITH THE CAMERA)
 
 import cv2
 import time
@@ -15,7 +14,7 @@ import subprocess
 
 # ---------------- Bluetooth Setup ----------------
 MAC = "AC:80:0A:4C:1F:9F"
-BT_SINK_NAME = "bluez_sink.AC_80_0A_4C_1F_9F"
+BT_SINK_NAME = "bluez_sink.AC_80_0A_4C_1F_9F.headset_head_unit"
 
 def connect_bt_headphones(mac=MAC, sink_name=BT_SINK_NAME, attempts=10):
     """Connect to Bluetooth headphones and wait until sink is available."""
@@ -55,13 +54,23 @@ def _speak_worker():
     while True:
         try:
             text = speech_queue.get(block=True)
-            print(f"Speaking via espeak: '{text}'")
+
+            # Resume sink (unsuspend)
+            subprocess.run(
+                ["pactl", "suspend-sink", BT_SINK_NAME, "0"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE
+            )
+
+            print(f"Speaking via espeak on {BT_SINK_NAME}: '{text}'")
             subprocess.run(
                 ['espeak', '-a', '200', '-s', '170', text],
+                env={**os.environ, "PULSE_SINK": BT_SINK_NAME},
                 check=True,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE
             )
+
             speech_queue.task_done()
         except Exception as e:
             print(f"Error in TTS worker: {e}")

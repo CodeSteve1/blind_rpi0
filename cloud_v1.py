@@ -84,7 +84,7 @@ def speak(text):
 # ---------------- Configuration ----------------
 INFERENCE_SERVER_IP = "10.228.148.5"
 INFERENCE_SERVER_URL = f"http://app.stevesam.net"
-VIDEO_SOURCE = 'http://10.57.80.251:5000/video_feed'
+VIDEO_SOURCE = 0     #'http://10.57.80.251:5000/video_feed'
 
 # ---------------- Remote AI Functions ----------------
 def capture_and_send_image(endpoint_url):

@@ -263,6 +263,8 @@ def capture_and_send_image(endpoint_url, task_name="default"):
         return None
     
     ret, frame = cap.read()
+    frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
+   
     cap.release()
 
     if not ret or frame is None:
